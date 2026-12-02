@@ -155,7 +155,7 @@ same `id`. The crate types are `Request`, `Reply`, `Row`, `Action`, `Status` and
 
 ```toml
 [dependencies]
-charlotte-provider = { path = "../charlotte/provider" }
+charlotte-provider = { git = "https://github.com/rosinality/charlotte-provider", rev = "<commit>" }
 ```
 
 ```rust
@@ -205,7 +205,7 @@ fn start() -> std::io::Result<Server> {
 ## Testing
 
 1. **The mock provider:**
-   - `cargo run -p charlotte-provider --example mock` runs a provider with
+   - `cargo run --example mock` (in this repository) runs a provider with
      made-up entries; `MOCK_LOCKED=1` starts it locked.
    - With Charlotte's debug build (`cargo run`), type `mock ` in the panel.
 2. **The check tool** connects as Charlotte does and reports what is wrong:
