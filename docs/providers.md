@@ -109,12 +109,48 @@ say "Talk to 하루".
   folder 700 and the socket 600.
 - **`keyword`**: one word, the default. The user can change it in Charlotte's
   `config.toml` under `[providers.<name>]`, which also takes `enabled = false`.
+- **`static_rows`** (optional): rows Charlotte shows while your app isn't
+  running, so typing the keyword doesn't start it. See below.
 - **Starting the app:** when Charlotte can't connect, it runs
   `open -g -b <bundle_id>` once per panel session. It then waits up to 6 s for
   the socket. Keep the manifest installed while the integration is on, even
   when your app isn't running. Launch Services picks among every bundle with
   that id, the copy in your build folder included. Keep one installed copy,
   or delete the build-folder bundle after installing.
+
+## Rows while the app isn't running
+
+Without `static_rows`, typing your keyword and a space starts your app,
+because only the app can answer a search. That suits an app whose rows need
+it anyway (a vault that must be unlocked). An app whose rows don't depend on
+its state can list them in the manifest instead:
+
+```json
+"static_rows": [
+  {"id":"say:{query}","title":"Say to 하루","subtitle":"{query}","icon":"message-circle",
+   "actions":[{"id":"say","title":"Say"}]},
+  {"id":"cmd:settings","title":"Settings…","icon":"settings",
+   "actions":[{"id":"run","title":"Open"}]}
+]
+```
+
+- **While the app isn't running**, Charlotte shows these rows and doesn't
+  start it. A row with `{query}` in its id, title or subtitle gets the typed
+  text there, and appears only when something is typed. The other rows
+  appear for an empty query, or when their titles match.
+- **Running one** starts the app (`open -g -b`) and waits for it to say
+  `ready`, up to 10 s. Then it sends `run` with the row's id, the typed text
+  filled in, as for a row you returned. So your `run` must accept every
+  static row's id, and still check it as always.
+- **While the app is running**, Charlotte searches it as usual and the
+  static rows aren't used.
+- **They are on disk**, readable by any program running as the user: nothing
+  private, and nothing that depends on the app's state (a "Mute" that applies
+  only while speaking). At most 30; `Manifest::install` refuses a malformed
+  one.
+- **Don't come to the front when started in the background.** Charlotte
+  gives focus back to the previous app after your answer. An app that
+  activates itself as it launches takes it away again.
 
 ## The protocol
 
@@ -194,9 +230,9 @@ fn start() -> std::io::Result<Server> {
   is listening. It removes a stale socket left by a crash.
 - **Shutting down:** dropping the `Server` removes the socket but keeps the
   manifest.
-- **Formatting:** `cargo fmt --all` also formats path dependencies, this crate
-  included. charlotte has its own `rustfmt.toml`, so that is a no-op, but
-  prefer `cargo fmt -p <your crates>`. If your repository isn't already
+- **Formatting:** `cargo fmt --all` also formats path dependencies (a git
+  dependency it leaves alone). This crate has its own `rustfmt.toml`, so a
+  path checkout of it stays as it is, but prefer `cargo fmt -p <your crates>`. If your repository isn't already
   formatted with rustfmt, don't run `cargo fmt` at all: it reformats
   everything. Run `rustfmt` on your new files only.
 - **Row ids** may carry data, such as the message a "Say" row sends. They are

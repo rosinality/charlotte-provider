@@ -17,7 +17,7 @@ mod server;
 mod trust;
 
 pub use client::{Client, Error};
-pub use manifest::{default_socket, dir as manifests_dir, Manifest};
+pub use manifest::{default_socket, dir as manifests_dir, Manifest, MAX_STATIC_ROWS, QUERY};
 pub use protocol::{Action, Reply, Request, RequestBody, Row, Status, Then, MAX_LINE, MAX_ROW_ID, VERSION};
 pub use server::{Handler, Server};
 pub use trust::{own_team, Trust};
